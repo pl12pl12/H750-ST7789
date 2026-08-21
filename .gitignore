@@ -1,0 +1,49 @@
+# ============================================================
+# Keil MDK build outputs
+# ============================================================
+MDK-ARM/H750Test/*
+!MDK-ARM/H750Test/*.sct
+
+MDK-ARM/DebugConfig/
+MDK-ARM/*.uvguix.*
+MDK-ARM/*.lst
+MDK-ARM/JLinkLog.txt
+MDK-ARM/*.htm
+MDK-ARM/*.map
+MDK-ARM/*.dep
+MDK-ARM/*.lnp
+MDK-ARM/*.build_log.htm
+MDK-ARM/uv4_build.log
+*.log
+
+# Keep essential project files
+!MDK-ARM/*.uvprojx
+!MDK-ARM/*.uvoptx
+!MDK-ARM/JLinkSettings.ini
+!MDK-ARM/RTE/
+!MDK-ARM/startup_stm32h750xx.s
+
+# ============================================================
+# Archives and backups
+# ============================================================
+*.rar
+*.zip
+*.tar.gz
+*.7z
+*.bak
+*.old
+*.orig
+
+# ============================================================
+# IDE / editor
+# ============================================================
+.vs/
+.vscode/
+*.user
+*.mxproject
+*.launch
+
+# ============================================================
+# WorkBuddy local memory / skills (project-only tooling)
+# ============================================================
+.workbuddy/
