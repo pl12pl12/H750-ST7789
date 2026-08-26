@@ -47,9 +47,3 @@ MDK-ARM/uv4_build.log
 # WorkBuddy local memory / skills (project-only tooling)
 # ============================================================
 .workbuddy/
-
-# ============================================================
-# Local screenshots & third-party tools (not project source)
-# ============================================================
-ScreenShot_*.bmp
-取模工具Img2Lcd/
