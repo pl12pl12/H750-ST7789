@@ -98,7 +98,7 @@ int main(void)
 
   /* 初始化 ST7789 屏幕(内部会配置 CS/DC/RST GPIO 并发送初始化序列) */
   ST7789_Init();
-  ST7789_Test();   /* 屏幕自检: 填色 + 文字 + 图形 */
+//  ST7789_Test();   /* 屏幕自检: 填色 + 文字 + 图形 */
 
   /* USER CODE END 2 */
 
@@ -113,13 +113,16 @@ int main(void)
     ST7789_WriteString(20, 130, "240x320 @ SPI2", Font_11x18, YELLOW, BLACK);
     HAL_Delay(2000);
 
-    ST7789_Fill_Color(BLUE);
-    HAL_Delay(500);
-    ST7789_Fill_Color(RED);
-    HAL_Delay(500);
-    ST7789_Fill_Color(GREEN);
-    HAL_Delay(500);
+//    ST7789_Fill_Color(BLUE);
+//    HAL_Delay(500);
+//    ST7789_Fill_Color(RED);
+//    HAL_Delay(500);
+//    ST7789_Fill_Color(GREEN);
+//    HAL_Delay(500);
 
+	ST7789_Fill_Color(BLUE);
+	ST7789_DrawImage(80, 80, 60, 60, (uint16_t *)gImage_keil_icon);  
+	HAL_Delay(3000);  
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
