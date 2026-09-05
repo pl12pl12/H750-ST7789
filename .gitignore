@@ -4,6 +4,22 @@
 MDK-ARM/H750Test/*
 !MDK-ARM/H750Test/*.sct
 
+# 任意目录下的 Keil 编译产物（含 相机代码/ 等参考例程目录，否则会提交几十 MB）
+*.o
+*.d
+*.crf
+*.axf
+*.hex
+*.bin
+*.lnp
+*.dep
+*.map
+*.build_log.htm
+**/Output/
+**/Objects/
+**/Listings/
+**/DebugConfig/
+
 MDK-ARM/DebugConfig/
 MDK-ARM/*.uvguix.*
 MDK-ARM/*.lst

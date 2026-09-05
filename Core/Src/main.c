@@ -18,13 +18,17 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "dcmi.h"
 #include "dma.h"
+#include "i2c.h"
 #include "spi.h"
+#include "tim.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "st7789.h"
+#include "camera_display.h"   /* NT99141 -> ST7789 显示桥接（含 g_cam_frame_cnt 等诊断量 extern 声明） */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,6 +49,10 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+
+/* 诊断用全局毫秒计数：每次进 while 用 HAL_GetTick() 刷新。
+ * 帧回调里只读它打时间戳，不依赖它递增（避免在 ISR 里调 HAL_Delay）。 */
+volatile uint32_t g_sys_ms = 0U;
 
 /* USER CODE END PV */
 
@@ -74,6 +82,11 @@ int main(void)
   /* MPU Configuration--------------------------------------------------------*/
   MPU_Config();
 
+  /* Enable the CPU Cache */
+
+  /* Enable I-Cache---------------------------------------------------------*/
+  SCB_EnableICache();
+
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
@@ -94,11 +107,19 @@ int main(void)
   MX_GPIO_Init();
   MX_DMA_Init();
   MX_SPI2_Init();
+  MX_DCMI_Init();
+  MX_I2C2_Init();
+  MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_TIM_PWM_Start(&htim3,TIM_CHANNEL_2);//屏幕亮度由占空比控制
   /* 初始化 ST7789 屏幕(内部会配置 CS/DC/RST GPIO 并发送初始化序列) */
   ST7789_Init();
 //  ST7789_Test();   /* 屏幕自检: 填色 + 文字 + 图形 */
+
+  /* 启动 NT99141 摄像头实时显示。
+   * 所有诊断颜色(WHITE/YELLOW/CYAN/RED/MAGENTA/BLUE)都由 camera_display_start
+   * 内部按顺序填好，这里切勿再覆盖，否则会抹掉诊断信息。 */
+  (void)camera_display_start();
 
   /* USER CODE END 2 */
 
@@ -106,23 +127,13 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    /* 简单的屏幕演示: 交替填色 + 显示文字 */
-    ST7789_Fill_Color(BLACK);
-	ST7789_WriteString(20, 80, "STM32H750!", Font_11x18, BLUE, BLACK);  
-    ST7789_WriteString(20, 100, "Hello ST7789!", Font_11x18, WHITE, BLACK);
-    ST7789_WriteString(20, 130, "240x320 @ SPI2", Font_11x18, YELLOW, BLACK);
-    HAL_Delay(2000);
-
-//    ST7789_Fill_Color(BLUE);
-//    HAL_Delay(500);
-//    ST7789_Fill_Color(RED);
-//    HAL_Delay(500);
-//    ST7789_Fill_Color(GREEN);
-//    HAL_Delay(500);
-
-	ST7789_Fill_Color(BLUE);
-	ST7789_DrawImage(80, 80, 60, 60, (uint16_t *)gImage_keil_icon);  
-	HAL_Delay(3000);  
+    /* 摄像头显示由中断后台驱动（抓一帧 -> 推屏 -> 抓下一帧），主循环只做两件事：
+     *  1. 刷新毫秒计数，供帧回调打时间戳；
+     *  2. 调用自愈心跳：若中断环路因 DCMI overrun / DMA 错误静默停摆
+     *     （画面卡住不动），camera_display_kick() 会自动重建采集链路。 */
+    g_sys_ms = HAL_GetTick();
+    camera_display_kick();
+    HAL_Delay(50);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -152,8 +163,9 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI48|RCC_OSCILLATORTYPE_HSE;
   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  RCC_OscInitStruct.HSI48State = RCC_HSI48_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
   RCC_OscInitStruct.PLL.PLLM = 1;
@@ -186,6 +198,7 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
+  HAL_RCC_MCOConfig(RCC_MCO1, RCC_MCO1SOURCE_HSI48, RCC_MCODIV_2);
 }
 
 /* USER CODE BEGIN 4 */
