@@ -54,7 +54,7 @@
 | GND     | GND       | 地 |
 | SCL/SCK | PB13      | SPI2_SCK |
 | SDA/MOSI| PB15      | SPI2_MOSI |
-| RES/RST | PE0       | 复位，GPIO 推挽输出 |
+| RES/RST | PD10     | 复位，GPIO 推挽输出 |
 | DC      | PB14      | 数据/命令选择 |
 | CS      | PB12      | 软件片选 |
 | BLK/LED | 3.3V      | 背光，可直接接 3.3V |
